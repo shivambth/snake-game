@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Snake Game - Classic arcade game with modern features">
+    <title>Snake Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">Snake Game</h1>
+                <span class="app-subtitle">Classic Arcade</span>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle dark/light mode">
+                    <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="game-wrapper">
+                <div class="game-stats">
+                    <div class="stat">
+                        <span class="stat-label">Score</span>
+                        <span class="stat-value" id="current-score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">High Score</span>
+                        <span class="stat-value" id="high-score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Length</span>
+                        <span class="stat-value" id="snake-length">3</span>
+                    </div>
+                </div>
+
+                <div class="game-canvas-container">
+                    <canvas id="game-canvas" aria-label="Snake game canvas" role="img" aria-live="polite"></canvas>
+                    <div class="overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+                        <div class="overlay-content">
+                            <h2 id="overlay-title">Snake Game</h2>
+                            <p class="overlay-description">Use arrow keys or WASD to move. Eat food to grow. Don't hit walls or yourself!</p>
+                            <div class="overlay-controls">
+                                <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>
+                                <span class="control-separator">or</span>
+                                <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                            </div>
+                            <button class="btn btn-primary btn-lg" id="start-btn">
+                                <span class="btn-text">Start Game</span>
+                            </button>
+                            <p class="overlay-hint">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to start</p>
+                        </div>
+                    </div>
+                    <div class="overlay" id="pause-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+                        <div class="overlay-content">
+                            <h2 id="pause-title">Paused</h2>
+                            <p class="overlay-description">Game is paused</p>
+                            <button class="btn btn-primary" id="resume-btn">
+                                <span class="btn-text">Resume</span>
+                                <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                            </button>
+                            <button class="btn btn-secondary" id="restart-from-pause">
+                                <span class="btn-text">Restart</span>
+                                <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                </svg>
+                            </button>
+                            <p class="overlay-hint">Press <kbd>Space</kbd> or <kbd>P</kbd> to resume</p>
+                        </div>
+                    </div>
+                    <div class="overlay" id="game-over-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+                        <div class="overlay-content">
+                            <h2 id="gameover-title">Game Over</h2>
+                            <div class="final-stats">
+                                <div class="final-stat">
+                                    <span class="final-stat-value" id="final-score">0</span>
+                                    <span class="final-stat-label">Final Score</span>
+                                </div>
+                                <div class="final-stat">
+                                    <span class="final-stat-value" id="final-length">3</span>
+                                    <span class="final-stat-label">Length</span>
+                                </div>
+                            </div>
+                            <div class="overlay-actions">
+                                <button class="btn btn-primary btn-lg" id="play-again-btn">
+                                    <span class="btn-text">Play Again</span>
+                                    <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10"/>
+                                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="overlay-hint">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to play again</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-controls">
+                    <div class="control-row">
+                        <button class="control-btn" id="btn-up" aria-label="Move up">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="18 15 12 9 6 15"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="control-row">
+                        <button class="control-btn" id="btn-left" aria-label="Move left">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="15 18 9 12 15 6"/>
+                            </svg>
+                        </button>
+                        <button class="control-btn" id="btn-down" aria-label="Move down">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                        <button class="control-btn" id="btn-right" aria-label="Move right">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <section class="settings-panel" id="settings-panel" aria-label="Game Settings">
+                <h3>Settings</h3>
+                <div class="setting-row">
+                    <label for="grid-size">Grid Size</label>
+                    <select id="grid-size">
+                        <option value="20">20×20 (Classic)</option>
+                        <option value="25">25×25</option>
+                        <option value="30">30×30</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="game-speed">Speed</label>
+                    <select id="game-speed">
+                        <option value="150">Slow</option>
+                        <option value="100">Normal</option>
+                        <option value="70">Fast</option>
+                        <option value="50">Very Fast</option>
+                    </select>
+                </div>
+                <div class="setting-row toggle-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="wrap-walls" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Wrap Walls (Pac-Man style)</span>
+                    </label>
+                </div>
+                <div class="setting-row toggle-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="show-grid" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Show Grid Lines</span>
+                    </label>
+                </div>
+                <div class="setting-row toggle-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="particle-effects" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Particle Effects</span>
+                    </label>
+                </div>
+                <div class="setting-row toggle-row">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="reduce-motion">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Reduce Animations</span>
+                    </label>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Built with vanilla HTML, CSS & JavaScript — Classic Snake recreation</p>
+        </footer>
+    </div>
+
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+        <div class="modal-backdrop" tabindex="-1"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="settings-title">Settings</h3>
+                <button class="modal-close" id="settings-close" aria-label="Close settings">&times;</button>
+            </header>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <h4>Gameplay</h4>
+                    <div class="setting-row">
+                        <label for="modal-grid-size">Grid Size</label>
+                        <select id="modal-grid-size">
+                            <option value="20">20×20 (Classic)</option>
+                            <option value="25">25×25</option>
+                            <option value="30">30×30</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label for="modal-game-speed">Speed</label>
+                        <select id="modal-game-speed">
+                            <option value="150">Slow</option>
+                            <option value="100">Normal</option>
+                            <option value="70">Fast</option>
+                            <option value="50">Very Fast</option>
+                        </select>
+                    </div>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="modal-wrap-walls" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Wrap Walls (Pac-Man style)</span>
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <h4>Visual</h4>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="modal-show-grid" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Show Grid Lines</span>
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="modal-particle-effects" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Particle Effects</span>
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="modal-reduce-motion">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Reduce Animations</span>
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <h4>Data</h4>
+                    <button class="btn btn-secondary btn-sm" id="clear-data-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <line x1="10" y1="11" x2="10" y2="17"/>
+                            <line x1="14" y1="11" x2="14" y2="17"/>
+                        </svg>
+                        Clear High Score
+                    </button>
+                    <p class="setting-note">High score and preferences are stored locally in your browser.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
